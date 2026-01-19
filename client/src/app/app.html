@@ -1,6 +1,13 @@
 <app-nav />
+<div
+    [class.mt-24]="router.url ! == '/'"
+    [class.conteiner]="router.url ! == '/'"
+    [class.mx-auto]="router.url ! == '/'">
+    
+    <router-outlet />
 
-<app-home />
+
+</div>
 
 
 
