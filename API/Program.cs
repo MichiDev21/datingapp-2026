@@ -1,6 +1,7 @@
 using System.Text;
 using API.Data;
 using API.interfaces;
+using API.Interfaces;
 using API.Middleware;
 using API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -19,6 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 
 builder.Services.AddCors(); // Aggiunta del cors 
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme) //servizio per l'autenticazione e le opzioni per la convalida del token
 .AddJwtBearer(options =>
 {
@@ -49,5 +51,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using var scope = app.Services.CreateScope(); //crea un  contenitore  temporaneo in  cui  puoi ottenere  servizi  con durata  “scoped”,  assicurandoti che  vengano  creati e  poi  eliminati correttamente.
+var services = scope.ServiceProvider;
+try
+{
+    var context = services.GetRequiredService<AppDbContext>();//Prendi  dal contenitore  dei  servizi l’oggetto  che  serve per  accedere  al database
+    await context.Database.MigrateAsync(); //Guarda le  modifiche  che ho  fatto  al modello  dei  dati,Se  il database  non  è aggiornato,  aggiornalo  adesso
+    await Seed.SeedUsers(context);
+
+}
+catch (Exception ex)
+{
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    logger.LogError(ex, "An error occured during migration");
+}
 
 app.Run();
