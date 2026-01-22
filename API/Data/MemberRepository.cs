@@ -30,7 +30,7 @@ public class MemberRepository(AppDbContext context) : IMemberRepository
 
     public async Task<bool> SaveAllAsync()
     {
-        return await context.SaveChangesAsync() > 0; //significa che qualcosa o più cose sono state salvate nel nostro db.
+        return await context.SaveChangesAsync()>0; //significa che qualcosa o più cose sono state salvate nel nostro db.
     }
 
     public void Update(Member member)
