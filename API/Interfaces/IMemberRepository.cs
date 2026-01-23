@@ -17,6 +17,8 @@ public interface IMemberRepository
 
     Task<IReadOnlyList<Photo>> GetPhotoForMemberAsync(string memberId); //restiruisce un elenco di foto dei membri.
 
+    Task<Member?> GetMemberForUpdate(string id);
+
 
 
 

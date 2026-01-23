@@ -13,6 +13,16 @@ public class MemberRepository(AppDbContext context) : IMemberRepository
         return await context.Members.FindAsync(id); 
     }
 
+    public  async Task<Member?> GetMemberForUpdate(string id)
+    {
+        return await context.Members  //query al db
+        .Include( x => x.User)
+        .SingleOrDefaultAsync( x=> x.id == id);
+
+       // Recupera  un membro  dal  database tramite  il  suo id,  includendo  anche l’entità  collegata  User e
+       // Restituisce il  membro  trovato oppure  null.
+    }
+
     public async Task<IReadOnlyList<Member>> GetMembersAsync()
     {
         return await context.Members
