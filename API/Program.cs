@@ -1,5 +1,6 @@
 using System.Text;
 using API.Data;
+using API.Helpers;
 using API.interfaces;
 using API.Interfaces;
 using API.Middleware;
@@ -20,7 +21,10 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 
 builder.Services.AddCors(); // Aggiunta del cors 
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IPhotoService, PhotoService>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+builder.Services.Configure<CloudinarySetting>(builder.Configuration
+    .GetSection("CloudinarySettings"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme) //servizio per l'autenticazione e le opzioni per la convalida del token
 .AddJwtBearer(options =>
 {

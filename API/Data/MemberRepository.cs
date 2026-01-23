@@ -17,6 +17,7 @@ public class MemberRepository(AppDbContext context) : IMemberRepository
     {
         return await context.Members  //query al db
         .Include( x => x.User)
+        .Include( x => x.Photos)
         .SingleOrDefaultAsync( x=> x.id == id);
 
        // Recupera  un membro  dal  database tramite  il  suo id,  includendo  anche l’entità  collegata  User e
