@@ -2,6 +2,7 @@
 
 using System;
 using API.Entities;
+using API.Helpers;
 
 namespace API.Interfaces;
 
@@ -11,7 +12,7 @@ public interface IMemberRepository
 
     Task<bool> SaveAllAsync();
 
-    Task<IReadOnlyList<Member>> GetMembersAsync(); //restituisce un elenco di membri di sola lettura.
+    Task<PaginatedResult<Member>> GetMembersAsync(MemberParams memberParams); //restituisce un elenco di membri di sola lettura.
 
     Task<Member?> GetMemberByIdAsync(string id); //metodo che restituisce i membri.
 

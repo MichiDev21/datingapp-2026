@@ -1,4 +1,4 @@
-import { HttpEvent, HttpInterceptorFn } from '@angular/common/http';
+import { HttpEvent, HttpInterceptorFn, HttpParams } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { BusyService } from '../services/busy-service';
 import { delay, finalize, of, tap } from 'rxjs';
@@ -8,13 +8,20 @@ const cache = new Map<string, HttpEvent<unknown>>(); //
 export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   const busyService = inject(BusyService);
 
+  const generateCachekey =(url: string, params : HttpParams): string => {
+    const paramString = params.keys().map(key => `${key}=${params.get(key)}`).join('&');
+    return paramString ? `${url}?${paramString}` : url;
+  }
+
+  const cacheKey = generateCachekey(req.url, req.params);
+
 
   //Controlla  se  la  richiesta  è  GET 
   // Cerca  una  risposta  già  salvata  nella  cache  usando  la  URL  come  chiave
   // Se  la  trova,  restituisce  subito  la  risposta  senza  chiamare  il  server
   
   if(req.method === 'GET'){
-    const cachedResponse = cache.get(req.url);
+    const cachedResponse = cache.get(cacheKey);
     if(cachedResponse){
       return of (cachedResponse);
     }
@@ -25,7 +32,7 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     delay(500),
     tap(response =>{
-      cache.set(req.url, response)
+      cache.set(cacheKey, response)
     }),
     finalize (() =>{
       busyService.idle()

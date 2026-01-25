@@ -1,5 +1,6 @@
 using System;
 using API.Entities;
+using API.Helpers;
 using API.Interfaces;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
@@ -24,11 +25,30 @@ public class MemberRepository(AppDbContext context) : IMemberRepository
        // Restituisce il  membro  trovato oppure  null.
     }
 
-    public async Task<IReadOnlyList<Member>> GetMembersAsync()
+    public async Task<PaginatedResult<Member>> GetMembersAsync(MemberParams memberParams)
     {
-        return await context.Members
-        .Include(x => x.Photos)
-        .ToListAsync();
+        var query = context.Members.AsQueryable();
+
+        query = query.Where(x => x.id != memberParams.CurrentMemberId);
+
+        if(memberParams.Gender != null)
+        {
+            query = query.Where(x => x.Gender == memberParams.Gender);
+        }
+
+        var minDob = DateOnly.FromDateTime(DateTime.Today.AddYears(-memberParams.MaxAge -1));
+        var maxDob = DateOnly.FromDateTime(DateTime.Today.AddYears(-memberParams.MaxAge ));
+
+        // query= query.Where(x => x.DateOfBirth >= minDob && x.DateOfBirth <= maxDob );
+
+        query = memberParams.Orderby switch
+        {
+            "created" => query.OrderByDescending( x => x.Created),
+            _ => query.OrderByDescending(x=> x.LastActive)
+        };
+
+        return await PaginationHelper.CreateAsync(query, 
+            memberParams.PageNumber, memberParams.PageSize);
     }
 
     public async Task<IReadOnlyList<Photo>> GetPhotoForMemberAsync(string memberId)

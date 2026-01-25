@@ -1,0 +1,44 @@
+<div class="flex items-center w-full gap-3 py-3 mt-25">
+    <span>Items per page:</span>
+    <select class="select w-24" (change)="onPageChange(undefined, $event.target)">
+        @for (size of pageSizeOptions(); track $index) {
+            <option [value]="size" [selected]="size === pageSize()">{{size}}</option>
+        }
+    </select>
+
+    <div class="text-sm">
+        {{(pageNumber()-1) * pageSize() + 1}} -{{lastItemIndex()}} of {{totalCount()}}
+
+    </div>
+
+    <div class="flex items-center gap-2">
+        <button 
+            class="btn btn-circle btn-ghost"
+            [disabled]="pageNumber() ===1" (click)="onPageChange(pageNumber() - 1)"
+        >
+            &larr;
+
+        </button>
+        <button 
+            class="btn btn-circle btn-ghost"
+            [disabled]="pageNumber() >= totalPages()" (click)="onPageChange(pageNumber() + 1)"
+        >
+            &rarr;
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- 
+Mostra  un  menu a  tendina  che permette  all’utente  di scegliere  quanti  elementi visualizzare  
+per  pagina.
+Visualizza  un testo  del  tipo “1–10  of  53”, 
+calcolando  dinamicamente  l’intervallo degli  elementi  mostrati.
+Mostra  due pulsanti  (sinistra  e destra)  per  navigare tra  le  pagine.
+Ogni  volta che  l’utente  cambia pagina  
+o  cambia la  dimensione  della pagina,  chiama  onPageChange, 
+che  aggiorna  lo stato  e  notifica il  componente  padre.
+Disabilita  i pulsanti  quando  non è  possibile  andare oltre  (es.  pagina 1). -->

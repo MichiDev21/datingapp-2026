@@ -43,6 +43,7 @@ export class AccountService {
 
   logout() {
     localStorage.removeItem('user'); //rimuoviamo dalla memoria peristente in locale
+    localStorage.removeItem('filters'); 
     this.currentUser.set(null);
   }
 
