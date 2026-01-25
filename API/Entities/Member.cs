@@ -29,10 +29,16 @@ public class Member
     [JsonIgnore] //l'elenco foto non verrà restituito , anche se non ci sono foto da restituire
 
     public List<Photo> Photos {get; set;} = [];
+
+    [JsonIgnore]
+    public List<MemberLike> LikedByMembers { get; set; } = []; //elenco di utenti a cui sono piaciuti altri utenti
+
+    [JsonIgnore]
+    public List<MemberLike> LikedMembers { get; set; } = []; //elenco degli utenti che piacciono a quello corrente
     
     [JsonIgnore]
     [ForeignKey(nameof(id))] //l'id è la chiave esterna per i membri.
     public AppUser User { get; set; } = null!;
      //grazie a questa saremo in grado di navigare dal nostro oggetto membro in EF all'utente
-                                               //perchè sarà collegato.
+    //perchè sarà collegato.
 }

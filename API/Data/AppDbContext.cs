@@ -14,10 +14,30 @@ public class AppDbContext(DbContextOptions options) : DbContext (options)
 
     public DbSet <Photo> Photos { get; set; }
 
+    public DbSet <MemberLike> Likes { get; set;}
+
     //si usa quando si vuole sovrascrivere o configurare le funzionalità di EF
     protected override void OnModelCreating(ModelBuilder modelBuilder) 
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<MemberLike>()
+            .HasKey(x => new {x.SourceMemberId, x.TargetMemberId});
+
+        //un membro sorgente può avere molti membri collegati, la chiave esterna sarà l'id 
+        //del membro di origine, se si cancella il membro sorgente, questo si ripercuoterà a cascata
+        //sulle tabelle dei membri
+        modelBuilder.Entity<MemberLike>()
+            .HasOne(s => s.SourceMember)
+            .WithMany(t => t.LikedMembers)
+            .HasForeignKey(s => s.SourceMemberId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+         modelBuilder.Entity<MemberLike>()
+            .HasOne(s => s.TargetMember)
+            .WithMany(t => t.LikedByMembers)
+            .HasForeignKey(s => s.TargetMemberId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         //convertiamo la data e ora in versione UTC
         var dateTimeConverter = new ValueConverter<DateTime, DateTime>(

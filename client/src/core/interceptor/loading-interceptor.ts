@@ -13,7 +13,21 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
     return paramString ? `${url}?${paramString}` : url;
   }
 
+  //usiamo questo metodo per invalidare la cache in base al tipo di richiesta in arrivo e all'URL 
+  const invalidateCache = (urlPatter : string) => {
+    for (const key of cache.keys()){
+      if (key.includes(urlPatter)){
+        cache.delete(key);
+        console.log(`Cache invalidated for: ${key}`);
+      }
+    }
+  }
+
   const cacheKey = generateCachekey(req.url, req.params);
+
+  if(req.method.includes('POST') && req.url.includes('/likes')){
+    invalidateCache('/likes')
+  }
 
 
   //Controlla  se  la  richiesta  è  GET 
