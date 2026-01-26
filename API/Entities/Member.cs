@@ -35,7 +35,13 @@ public class Member
 
     [JsonIgnore]
     public List<MemberLike> LikedMembers { get; set; } = []; //elenco degli utenti che piacciono a quello corrente
+
+    [JsonIgnore]
+    public List<Message> MessagesSent { get; set; } =[];
     
+    [JsonIgnore]
+    public List<Message> MessagesReceived { get; set; } =[];
+
     [JsonIgnore]
     [ForeignKey(nameof(id))] //l'id è la chiave esterna per i membri.
     public AppUser User { get; set; } = null!;
