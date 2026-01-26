@@ -1,23 +1,25 @@
 import { inject, Injectable } from '@angular/core';
 import { AccountService } from './account-service';
-import { Observable, of } from 'rxjs';
-import { LikesService } from './likes-service';
+import { tap } from 'rxjs';
+import { User } from '../../types/user';
 
 @Injectable({
   providedIn: 'root',
 })
 export class InitService {
   private accountService = inject(AccountService);
-  private likeService = inject(LikesService);
+  
 
   init() {
-    const userString = localStorage.getItem('user');  
-        if (!userString) return of (null); 
-        const user = JSON.parse(userString); 
-        this.accountService.currentUser.set(user);
-        this.likeService.getLikeIds();
+    return this.accountService.refreshToken().pipe(
+      tap((user: User | null) =>{
+        if (user){
+          this.accountService.setCurrentUser(user);
+          this.accountService.startTokenRefreshInterval();
+        }
+      })
+    )
 
-        return of(null)
   }
   
 }

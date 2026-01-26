@@ -4,5 +4,7 @@ namespace API.interfaces;
 
 public interface ITokenService
 {
-    string CreateToken(AppUser user);
+    Task<string> CreateTokenAsync(AppUser user);
+
+    string GenerateRefreshToken();
 }
