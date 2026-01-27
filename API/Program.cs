@@ -105,9 +105,7 @@ builder.Services.AddScoped<ITokenService , TokenService>();
     //transient significa che viene creato ogni volta che viene richiesto
     //singleton significa che viene creato una volta sola per tutta l'applicazione
 builder.Services.AddScoped<IPhotoService, PhotoService>();
-builder.Services.AddScoped<IMemberRepository, MemberRepository>();
-builder.Services.AddScoped<ILikesRepository, LikesRepository>();
-builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<LogUserActivity>(); //aggiungiamo il nostro action filter come servizio iniettabile
 builder.Services.Configure<CloudinarySetting>(builder.Configuration
     .GetSection("CloudinarySettings")); // configuriamo le impostazioni di Cloudinary

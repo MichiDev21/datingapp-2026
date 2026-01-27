@@ -10,8 +10,6 @@ public interface IMemberRepository
 {
     void Update(Member member );
 
-    Task<bool> SaveAllAsync();
-
     Task<PaginatedResult<Member>> GetMembersAsync(MemberParams memberParams); //restituisce un elenco di membri di sola lettura.
 
     Task<Member?> GetMemberByIdAsync(string id); //metodo che restituisce i membri.

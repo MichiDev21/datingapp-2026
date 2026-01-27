@@ -23,15 +23,7 @@ export class MemberCard {
 
   toggleLike(event : Event){
     event.stopPropagation(); //interrompe la propagazione per evitare di essere indirizzati alla pagina dei dettagli dell'utente quando si fa click
-    this.likeService.toggleLike(this.member().id).subscribe({
-      next: () => {
-        if (this.hasLiked()){
-          this.likeService.likeIds.update(ids => ids.filter(x => x !== this.member().id))
-        }else{
-          this.likeService.likeIds.update(ids => [...ids, this.member().id])
-        }
-      }
-    })
+    this.likeService.toggleLike(this.member().id)
   }
 
 }

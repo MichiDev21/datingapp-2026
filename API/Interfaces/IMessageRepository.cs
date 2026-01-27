@@ -20,8 +20,6 @@ public interface IMessageRepository
     //in modo da avere un sistema di chat tra loro 
     Task<IReadOnlyList<MessageDto>> GetMessageThread(string currentMemberId, string recipientId);
 
-    Task<bool> SaveAllAsync();
-
     void AddGroup(Group group);
     Task RemoveConnection(string connectionId);
     
