@@ -3,6 +3,7 @@ import { Member } from '../../../types/member';
 import { RouterLink } from "@angular/router";
 import { AgePipe } from '../../../core/pipes/age-pipe';
 import { LikesService } from '../../../core/services/likes-service';
+import { PresenceService } from '../../../core/services/presence-service';
 
 @Component({
   selector: 'app-member-card',
@@ -12,10 +13,13 @@ import { LikesService } from '../../../core/services/likes-service';
 })
 export class MemberCard {
   private likeService = inject(LikesService);
+  private presenceService = inject(PresenceService);
   member = input.required<Member>(); //rendo il member pubblico 
   //proprietà creata per vedere se all'utente corrente è piaciuto l'utente della scheda membro che stiamo
   //guardando
   protected hasLiked = computed(() => this.likeService.likeIds().includes(this.member().id));
+  protected isOnline = computed(() => 
+    this.presenceService.onlineUsers().includes(this.member().id));
 
   toggleLike(event : Event){
     event.stopPropagation(); //interrompe la propagazione per evitare di essere indirizzati alla pagina dei dettagli dell'utente quando si fa click

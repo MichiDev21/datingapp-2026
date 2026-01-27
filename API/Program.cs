@@ -5,6 +5,7 @@ using API.interfaces;
 using API.Interfaces;
 using API.Middleware;
 using API.Services;
+using API.SignalR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -110,6 +111,8 @@ builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<LogUserActivity>(); //aggiungiamo il nostro action filter come servizio iniettabile
 builder.Services.Configure<CloudinarySetting>(builder.Configuration
     .GetSection("CloudinarySettings")); // configuriamo le impostazioni di Cloudinary
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<PresenceTracker>();
  
 builder.Services.AddIdentityCore<AppUser>(opt=>
 {
@@ -130,6 +133,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(tokenKey)),
             ValidateIssuer = false,
             ValidateAudience = false
+        };
+
+        //utilizziamo questo per ottenere il nostro token e collegarlo effettivamente al context.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access-token"];
+
+                var path = context.HttpContext.Request.Path; //controllo percorso della richiesta
+                if(!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
         };
     });
  
@@ -156,7 +176,9 @@ app.UseCors(x => x.
 app.UseAuthentication(); //prima autenticazione poi autorizzazione
 app.UseAuthorization();
 app.MapControllers();
- 
+app.MapHub<PresenceHub>("hubs/presence"); //middleware per il signalr r, per inoltrare le richiesta all'hub
+app.MapHub<MessageHub>("hubs/messages"); 
+
 //andiamo ad automatizzare migration e se non ci sono utenti andiamo a fare seeding
 using var scope= app.Services.CreateScope(); //createScope serve per creare un ambito per i servizi con scoped lifetime
 var services= scope.ServiceProvider; //get the service provider from the scope
@@ -165,6 +187,7 @@ try
     var context= services.GetRequiredService<AppDbContext>(); //get the dbcontext from the service provider
     var userManager= services.GetRequiredService<UserManager<AppUser>>();
     await context.Database.MigrateAsync(); //apply any pending migrations
+    await context.Connections.ExecuteDeleteAsync(); //questo cancellerà tutto ciò che si trova nella tabella delle connessioni al riavvio dell'app
     await Seed.SeedUsers(userManager);
 }
 catch (Exception ex)

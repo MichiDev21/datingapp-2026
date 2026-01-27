@@ -18,6 +18,10 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
 
     public DbSet <Message> Messages {get; set;}
 
+    public DbSet <Group> Groups {get; set;}
+
+    public DbSet<Connection> Connections { get; set; }
+
     //si usa quando si vuole sovrascrivere o configurare le funzionalità di EF
     protected override void OnModelCreating(ModelBuilder modelBuilder) 
     {
