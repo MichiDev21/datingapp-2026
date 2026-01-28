@@ -5,7 +5,7 @@ import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LikesService } from './likes-service';
 import { PresenceService } from './presence-service';
-import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
+import {  HubConnectionState } from '@microsoft/signalr';
 
 @Injectable({
   providedIn: 'root',
@@ -61,14 +61,14 @@ export class AccountService {
           this.logout()
         }
       })
-    }, 5 * 60 * 1000)
+    }, 14 * 24 * 60 * 60 * 1000) //14 giorni
   }
 
   setCurrentUser(user: User) {
     user.roles  = this.getRolesFromToken(user);
     this.currentUser.set(user);
     this.likesService.getLikeIds();
-    if(this.presenceService.hunConnection?.state !== HubConnectionState.Connected){
+    if(this.presenceService.hubConnection?.state !== HubConnectionState.Connected){
       this.presenceService.createHubConnection(user)
     }
 

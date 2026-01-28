@@ -33,7 +33,7 @@ public class TokenService (IConfiguration config, UserManager<AppUser>userManage
        var tokenDescriptor = new SecurityTokenDescriptor
        {
            Subject = new ClaimsIdentity(claims),
-           Expires = DateTime.UtcNow.AddMinutes(7), //scadenza del token
+           Expires = DateTime.UtcNow.AddDays(15), //scadenza del token
            SigningCredentials = creds //credenziali di firma
        };
 

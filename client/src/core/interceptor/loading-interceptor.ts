@@ -1,62 +1,74 @@
 import { HttpEvent, HttpInterceptorFn, HttpParams } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { BusyService } from '../services/busy-service';
-import { delay, finalize, of, tap } from 'rxjs';
+import { delay, finalize, identity, of, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-const cache = new Map<string, HttpEvent<unknown>>(); //
+type CacheEntry = {
+  response: HttpEvent<unknown>;
+  timestamp: number;
+}
+
+const cache = new Map<string, CacheEntry>();
+const CACHE_DURATION_MS = 5 * 60 * 1000; // 5 minuti
 
 export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   const busyService = inject(BusyService);
 
-  const generateCachekey =(url: string, params : HttpParams): string => {
+  const generateCacheKey = (url: string, params: HttpParams): string => {
     const paramString = params.keys().map(key => `${key}=${params.get(key)}`).join('&');
     return paramString ? `${url}?${paramString}` : url;
   }
 
-  //usiamo questo metodo per invalidare la cache in base al tipo di richiesta in arrivo e all'URL 
-  const invalidateCache = (urlPatter : string) => {
-    for (const key of cache.keys()){
-      if (key.includes(urlPatter)){
+  const invalidateCache = (urlPattern: string) => {
+    for (const key of cache.keys()) {
+      if (key.includes(urlPattern)) {
         cache.delete(key);
-        console.log(`Cache invalidated for: ${key}`);
       }
     }
   }
 
-  const cacheKey = generateCachekey(req.url, req.params);
+  const cacheKey = generateCacheKey(req.url, req.params);
 
-  if(req.method.includes('POST') && req.url.includes('/likes')){
+  if (req.method.includes('POST') && req.url.includes('/likes')) {
     invalidateCache('/likes')
   }
 
-  if(req.method.includes('POST') && req.url.includes('/messages')){
+  if (req.method.includes('POST') && req.url.includes('/messages')) {
     invalidateCache('/messages')
   }
 
-  if (req.method.includes('POST') && req.url.includes('/logout')){
+  if (req.method.includes('POST') && req.url.includes('/add-photo')) {
+    invalidateCache('/photos')
+  }
+
+  if (req.method.includes('POST') && req.url.includes('/logout')) {
     cache.clear();
   }
 
-
-  //Controlla  se  la  richiesta  è  GET 
-  // Cerca  una  risposta  già  salvata  nella  cache  usando  la  URL  come  chiave
-  // Se  la  trova,  restituisce  subito  la  risposta  senza  chiamare  il  server
-  
-  if(req.method === 'GET'){
+  if (req.method === 'GET') {
     const cachedResponse = cache.get(cacheKey);
-    if(cachedResponse){
-      return of (cachedResponse);
+    if (cachedResponse) {
+      const isExpired = (Date.now() - cachedResponse.timestamp) > CACHE_DURATION_MS;
+      if (!isExpired) {
+        return of(cachedResponse.response);
+      } else {
+        cache.delete(cacheKey);
+      }
     }
   }
 
   busyService.busy();
 
   return next(req).pipe(
-    delay(500),
-    tap(response =>{
-      cache.set(cacheKey, response)
+    (environment.production ? identity : delay(500)),
+    tap(response => {
+      cache.set(cacheKey, {
+        response,
+        timestamp: Date.now()
+      })
     }),
-    finalize (() =>{
+    finalize(() => {
       busyService.idle()
     })
   )

@@ -124,7 +124,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         var tokenKey = builder.Configuration["TokenKey"]
-            ?? throw new Exception("TokenKey not found -Program.cs");
+            ?? throw new Exception("TokenKey not found - Program.cs");
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
@@ -138,7 +138,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             OnMessageReceived = context =>
             {
-                var accessToken = context.Request.Query["access-token"];
+                var accessToken = context.Request.Query["access_token"];
+                
 
                 var path = context.HttpContext.Request.Path; //controllo percorso della richiesta
                 if(!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
@@ -173,11 +174,23 @@ app.UseCors(x => x.
  
 app.UseAuthentication(); //prima autenticazione poi autorizzazione
 app.UseAuthorization();
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+//  Intercetta  richieste automatiche  di  Chrome DevTools  ed  evita il  404
+app.MapGet("/.well-known/appspecific/com.chrome.devtools.json", ()  =>
+{
+      return  Results.NoContent(); //  oppure  Results.Json(new {  status  = "ok"  });
+});
+
+
 app.MapControllers();
 app.MapHub<PresenceHub>("hubs/presence"); //middleware per il signalr r, per inoltrare le richiesta all'hub
 app.MapHub<MessageHub>("hubs/messages"); 
+app.MapFallbackToController("Index", "Fallback");
 
-//andiamo ad automatizzare migration e se non ci sono utenti andiamo a fare seeding
+ //andiamo ad automatizzare migration e se non ci sono utenti andiamo a fare seeding
 using var scope= app.Services.CreateScope(); //createScope serve per creare un ambito per i servizi con scoped lifetime
 var services= scope.ServiceProvider; //get the service provider from the scope
 try

@@ -12,7 +12,7 @@ using Microsoft.VisualBasic;
 
 namespace API.Controllers
 {
-
+    
     [Authorize]
 
     public class MembersController (IUnitOfWork uow, 
@@ -95,7 +95,8 @@ namespace API.Controllers
             {
                 Url = result.SecureUrl.AbsoluteUri,
                 PublicId = result.PublicId,
-                MemberId = User.GetMemberId()
+                MemberId = User.GetMemberId(),
+                IsApproved = true
             };
 
             if(member.ImageUrl == null)

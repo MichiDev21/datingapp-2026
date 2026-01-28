@@ -11,41 +11,41 @@ import { Message } from '../../types/message';
 export class PresenceService {
   private hubUrl  =environment.hubUrl;
   private toast = inject(ToastService);
-  hunConnection?: HubConnection;
+  hubConnection?: HubConnection;
   onlineUsers = signal<string[]>([]);
 
   createHubConnection (user : User){
-    this.hunConnection = new HubConnectionBuilder()
+    this.hubConnection = new HubConnectionBuilder()
       .withUrl(this.hubUrl + 'presence', {
         accessTokenFactory: () => user.token
       })
       .withAutomaticReconnect()
       .build();
 
-    this.hunConnection.start()
+    this.hubConnection.start()
       .catch(error => console.log(error));
 
-    this.hunConnection.on('UserOnline', userId => {
+    this.hubConnection.on('UserOnline', userId => {
       this.onlineUsers.update(users => [...users, userId])
     })
 
-    this.hunConnection.on('UserOffline', userId => {
+    this.hubConnection.on('UserOffline', userId => {
       this.onlineUsers.update(users => users.filter(x => x !== userId))
     });
 
-    this.hunConnection.on('GetOnlineUsers', userIds => {
+    this.hubConnection.on('GetOnlineUsers', userIds => {
       this.onlineUsers.set(userIds);
     });
 
-    this.hunConnection.on('NewMessageReceived', (message : Message) =>{
+    this.hubConnection.on('NewMessageReceived', (message : Message) =>{
       this.toast.info(message.senderDisplayName + ' has sent you a new message', 
         10000, message.senderImageUrl, `/members/${message.senderId}/messages`);
     })
   }
 
   stopHubConnection(){
-    if (this.hunConnection?.state === HubConnectionState.Connected){
-      this.hunConnection.stop().catch(error => console.log(error))
+    if (this.hubConnection?.state === HubConnectionState.Connected){
+      this.hubConnection.stop().catch(error => console.log(error))
     }
   }
 }
